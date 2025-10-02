@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { useAuth } from "../components/AuthProvider"
 import { useNavigate } from "react-router-dom"
@@ -40,6 +40,18 @@ export default function ProfessorDashboard() {
   const [aulaTitulo, setAulaTitulo] = useState("")
   const [alunoAulaSelecionado, setAlunoAulaSelecionado] = useState("")
   const [grupoAulaSelecionado, setGrupoAulaSelecionado] = useState("")
+
+// ================== PERSISTÊNCIA DO DB ==================
+useEffect(() => {
+  const dbSalvo = localStorage.getItem("db")
+  if (dbSalvo) setDb(JSON.parse(dbSalvo))
+}, [])
+
+useEffect(() => {
+  if (db && Object.keys(db).length > 0) {
+    localStorage.setItem("db", JSON.stringify(db))
+  }
+}, [db])
 
   // ================= FUNÇÕES =================
   const adicionarAluno = () => {
@@ -141,7 +153,6 @@ export default function ProfessorDashboard() {
     setNotaTarefaId("")
     setNotaAlunoCpf("")
     setNovaNota("")
-    // Redireciona para o dashboard do aluno para atualizar lista de tarefas
     navigate(`/aluno/${notaAlunoCpf}`)
   }
 
@@ -196,6 +207,7 @@ export default function ProfessorDashboard() {
       >
         Sair
       </motion.button>
+  
 
       {/* Cadastro de Aluno */}
       <motion.section className="card">
@@ -310,6 +322,25 @@ export default function ProfessorDashboard() {
         >
           Salvar Chamada
         </motion.button>
+      </motion.section>
+
+      {/* ================== HISTÓRICO DE CHAMADAS ================== */}
+      <motion.section className="card">
+        <h2 className="titulo mb-2">Histórico de Chamada</h2>
+        <div className="max-h-48 overflow-y-auto space-y-2">
+          {db.chamadas?.length > 0 ? (
+            db.chamadas
+              .sort((a, b) => new Date(b.data) - new Date(a.data))
+              .map((chamada, idx) => (
+                <div key={idx} className="p-2 border-b rounded flex justify-between">
+                  <span>{chamada.aluno} ({chamada.cpf})</span>
+                  <span className="text-gray-500 text-sm">{chamada.data}</span>
+                </div>
+              ))
+          ) : (
+            <p className="text-gray-500">Nenhuma chamada registrada ainda.</p>
+          )}
+        </div>
       </motion.section>
 
       <AnimatePresence>

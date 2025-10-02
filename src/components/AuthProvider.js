@@ -9,10 +9,19 @@ export function AuthProvider({ children }) {
     usuarios: [
       {
         cpf: "11122233345",
-        nome: "João",
+        nome: "João@",
         role: "aluno",
         senha: bcrypt.hashSync("11122233345", 10),
         ra: "11122233344",
+        telefone: "",
+        email: ""
+      },
+      {
+        cpf: "111222333665",
+        nome: "Ana@",
+        role: "aluno",
+        senha: bcrypt.hashSync("111222333665", 10),
+        ra: "111222333666",
         telefone: "",
         email: ""
       },
@@ -38,14 +47,14 @@ export function AuthProvider({ children }) {
       const parsedDb = JSON.parse(localDb);
       setDb(parsedDb);
 
-      // Tenta restaurar o user automaticamente
       const userSalvo = localStorage.getItem("user");
       if (userSalvo) {
         const userObj = JSON.parse(userSalvo);
-
-        // Refresca o usuário a partir do db (para pegar alterações)
         const u = parsedDb.usuarios.find(u => u.cpf === userObj.cpf);
-        if (u) setUser(u);
+        if (u) {
+          setUser(u);
+          console.log(`Usuário restaurado: ${u.nome}, hash da senha:`, u.senha);
+        }
       }
     }
   }, []);
@@ -57,25 +66,28 @@ export function AuthProvider({ children }) {
     else localStorage.removeItem("user");
   }, [db, user]);
 
+  // Login
   const login = (raOuCpf, senha) => {
     const u = db.usuarios.find(u => u.ra === raOuCpf || u.cpf === raOuCpf);
     if (u && bcrypt.compareSync(senha, u.senha)) {
       setUser(u);
+      console.log(`Usuário logado: ${u.nome}, hash da senha:`, u.senha); // <-- hash no login
       return u;
     }
     return null;
   };
 
+  // Alterar senha
   const alterarSenha = (cpf, novaSenha) => {
     const updatedUsuarios = db.usuarios.map(u =>
       u.cpf === cpf ? { ...u, senha: bcrypt.hashSync(novaSenha, 10) } : u
     );
     setDb({ ...db, usuarios: updatedUsuarios });
 
-    // Atualiza usuário logado se for ele
     if (user?.cpf === cpf) {
       const userAtualizado = updatedUsuarios.find(u => u.cpf === cpf);
       setUser(userAtualizado);
+      console.log(`Senha alterada do usuário ${userAtualizado.nome}, hash nova:`, userAtualizado.senha); // <-- hash ao alterar
     }
   };
 

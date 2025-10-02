@@ -1,9 +1,9 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom"
-import { AuthProvider } from "./components/AuthProvider"
-import PrivateRoute from "./components/PrivateRoute"
-import Login from "./pages/Login"
-import AlunoDashboard from "./pages/AlunoDashboard"
-import ProfessorDashboard from "./pages/ProfessorDashboard"
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+import { AuthProvider } from "./components/AuthProvider";
+import PrivateRoute from "./components/PrivateRoute";
+import Login from "./pages/Login";
+import AlunoDashboard from "./pages/AlunoDashboard";
+import ProfessorDashboard from "./pages/ProfessorDashboard";
 
 function App() {
   return (
@@ -34,7 +34,7 @@ function App() {
         </Routes>
       </Router>
     </AuthProvider>
-  )
+  );
 }
 
-export default App
+export default App;
