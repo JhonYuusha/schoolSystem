@@ -15,7 +15,7 @@ export const initialData = {
       senha: "22222222222",
       telefone: "",
       email: "",
-      ra: "RA1001",
+      ra: "1001",
     },
     {
       cpf: "33333333333",
@@ -24,7 +24,7 @@ export const initialData = {
       senha: "33333333333",
       telefone: "",
       email: "",
-      ra: "RA1002",
+      ra: "1002",
     },
   ],
   aulas: [

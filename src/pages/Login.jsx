@@ -41,7 +41,7 @@ export default function Login() {
 
         <form onSubmit={handleLogin} className="space-y-6">
           <div>
-            <label className="block mb-2 font-medium text-gray-700">CPF</label>
+            <label className="block mb-2 font-medium text-gray-700">CPF/RA</label>
             <input
               type="text"
               value={cpf}
@@ -73,10 +73,10 @@ export default function Login() {
         </form>
 
         <p className="mt-6 text-center text-gray-500 text-sm">
-          RA/CPF de teste professor: <b>87654321</b>, senha: <b>87654321</b>
+          RA de teste aluno: <b>11122233344</b>, senha: <b>11122233345</b>
         </p>
         <p className="text-center text-gray-500 text-sm">
-          RA/CPF de teste aluno: <b>12345678</b>, senha: <b>12345678</b>
+          CPF de teste professor: <b>99988877766</b>, senha: <b>12345678</b>
         </p>
       </motion.div>
     </div>

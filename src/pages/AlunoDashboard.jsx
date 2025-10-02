@@ -3,9 +3,10 @@ import { motion } from "framer-motion"
 import { useAuth } from "../components/AuthProvider"
 
 export default function AlunoDashboard() {
-  const { user, logout, db, setDb } = useAuth()
+  const { user, logout, db, setDb, alterarSenha } = useAuth()
   const [telefone, setTelefone] = useState(user.telefone || "")
   const [email, setEmail] = useState(user.email || "")
+  const [novaSenha, setNovaSenha] = useState("")
   const [mensagem, setMensagem] = useState("")
 
   const salvarContato = () => {
@@ -14,13 +15,45 @@ export default function AlunoDashboard() {
     )
     setDb({ ...db, usuarios: updatedUsuarios })
     setMensagem("Dados atualizados com sucesso!")
+    setTimeout(() => setMensagem(""), 3000)
   }
 
-  const aulasDoAluno = db.aulas.filter((a) => a.alunos?.includes(user.cpf))
-  const tarefasDoAluno = db.tarefas.filter((t) => t.alunoCpf === user.cpf)
-  const notasDoAluno = db.tarefas
-    .filter((t) => t.alunoCpf === user.cpf && t.status === "Concluída")
-    .map((t) => ({ titulo: t.titulo, nota: t.nota || "N/A" }))
+  const salvarSenha = () => {
+    if (!novaSenha) {
+      setMensagem("Digite uma nova senha!")
+      return
+    }
+    alterarSenha(user.cpf, novaSenha)
+    setNovaSenha("")
+    setMensagem("Senha alterada com sucesso!")
+    setTimeout(() => setMensagem(""), 3000)
+  }
+
+  // ----- FILTRANDO AULAS -----
+  const gruposDoAluno = db.grupos?.filter(g => g.alunos.includes(user.cpf)).map(g => g.id) || []
+
+  const aulasDoAluno = db.aulas?.filter(a =>
+    a.alunos?.includes(user.cpf) || (a.grupoId && gruposDoAluno.includes(a.grupoId))
+  ) || []
+
+  // ----- TAREFAS -----
+  const tarefasDoAluno = db.tarefas?.filter(t =>
+    (t.alunoCpf === user.cpf || (t.grupoId && gruposDoAluno.includes(t.grupoId))) &&
+    t.status !== "Concluída"
+  ) || []
+
+  const tarefasConcluidas = db.tarefas
+    .filter(t =>
+      (t.alunoCpf === user.cpf || (t.grupoId && gruposDoAluno.includes(t.grupoId))) &&
+      t.status === "Concluída"
+    )
+    .map(t => {
+      let stats = ""
+      if (t.nota > 5) stats = `Aprovado, muito bem ${user.nome}`
+      else if (t.nota === 5) stats = "Recuperação, é necessário aprimorar suas habilidades"
+      else stats = "Reprovado, terá de se esforçar mais para passar."
+      return { ...t, stats }
+    })
 
   return (
     <motion.div
@@ -45,61 +78,52 @@ export default function AlunoDashboard() {
         Sair
       </button>
 
-      <motion.section
-        className="bg-white shadow p-4 rounded"
-        whileHover={{ scale: 1.02 }}
-      >
+      {/* Aulas */}
+      <motion.section className="bg-white shadow p-4 rounded" whileHover={{ scale: 1.02 }}>
         <h2 className="text-xl font-semibold mb-2">Suas Aulas</h2>
         <ul className="list-disc ml-6">
           {aulasDoAluno.length > 0 ? (
-            aulasDoAluno.map((a) => <li key={a.id}>{a.nome}</li>)
+            aulasDoAluno.map((a) => <li key={a.id}>{a.titulo}</li>)
           ) : (
             <li>Nenhuma aula atribuída</li>
           )}
         </ul>
       </motion.section>
 
-      <motion.section
-        className="bg-white shadow p-4 rounded"
-        whileHover={{ scale: 1.02 }}
-      >
-        <h2 className="text-xl font-semibold mb-2">Tarefas</h2>
+      {/* Tarefas Pendentes */}
+      <motion.section className="bg-white shadow p-4 rounded" whileHover={{ scale: 1.02 }}>
+        <h2 className="text-xl font-semibold mb-2">Tarefas Pendentes</h2>
         <ul className="list-disc ml-6">
           {tarefasDoAluno.length > 0 ? (
             tarefasDoAluno.map((t) => (
               <li key={t.id}>
-                {t.titulo} - Status: <b>{t.status}</b> - Aprovação:{" "}
-                <b>{t.aprovacaoProfessor}</b>
+                {t.titulo} - Status: <b>{t.status}</b> - Aprovação: <b>{t.aprovacaoProfessor || "N/A"}</b>
               </li>
             ))
           ) : (
-            <li>Nenhuma tarefa cadastrada</li>
+            <li>Nenhuma tarefa pendente</li>
           )}
         </ul>
       </motion.section>
 
-      <motion.section
-        className="bg-white shadow p-4 rounded"
-        whileHover={{ scale: 1.02 }}
-      >
-        <h2 className="text-xl font-semibold mb-2">Histórico de Notas</h2>
+      {/* Tarefas Concluídas */}
+      <motion.section className="bg-white shadow p-4 rounded" whileHover={{ scale: 1.02 }}>
+        <h2 className="text-xl font-semibold mb-2">Tarefas Concluídas</h2>
         <ul className="list-disc ml-6">
-          {notasDoAluno.length > 0 ? (
-            notasDoAluno.map((n, idx) => (
+          {tarefasConcluidas.length > 0 ? (
+            tarefasConcluidas.map((t, idx) => (
               <li key={idx}>
-                {n.titulo} - Nota: {n.nota}
+                {t.titulo} - Nota: {t.nota} - Stats: {t.stats}
               </li>
             ))
           ) : (
-            <li>Nenhuma nota disponível</li>
+            <li>Nenhuma tarefa concluída</li>
           )}
         </ul>
       </motion.section>
 
-      <motion.section
-        className="bg-white shadow p-4 rounded"
-        whileHover={{ scale: 1.02 }}
-      >
+      {/* Contato */}
+      <motion.section className="bg-white shadow p-4 rounded" whileHover={{ scale: 1.02 }}>
         <h2 className="text-xl font-semibold mb-2">Alterar Contato</h2>
         <input
           type="text"
@@ -121,8 +145,27 @@ export default function AlunoDashboard() {
         >
           Salvar
         </button>
-        {mensagem && <p className="text-green-500 mt-2">{mensagem}</p>}
       </motion.section>
+
+      {/* Alterar Senha */}
+      <motion.section className="bg-white shadow p-4 rounded" whileHover={{ scale: 1.02 }}>
+        <h2 className="text-xl font-semibold mb-2">Alterar Senha</h2>
+        <input
+          type="password"
+          placeholder="Nova Senha"
+          value={novaSenha}
+          onChange={(e) => setNovaSenha(e.target.value)}
+          className="border p-2 mb-2 rounded w-full"
+        />
+        <button
+          onClick={salvarSenha}
+          className="bg-green-600 hover:bg-green-700 transition-colors text-white px-3 py-1 rounded"
+        >
+          Alterar Senha
+        </button>
+      </motion.section>
+
+      {mensagem && <p className="text-green-600">{mensagem}</p>}
     </motion.div>
   )
-};
+}
